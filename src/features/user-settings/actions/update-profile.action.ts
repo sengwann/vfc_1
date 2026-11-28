@@ -110,14 +110,12 @@ export async function updateProfileAction(
       email === null;
 
     const result = await withSerializableRetry(() => prisma.$transaction(async (tx) => {
-      // Village-scoped profile edits are blocked while the village is
-      // read-only. Only that reason blocks here: other reasons keep the
-      // existing behavior, and password, language and sign-out are separate
-      // actions that stay available. System Admins have no village.
       if (user.villageId) {
         const guard = await guardVillageWrite(tx, user.villageId);
 
-        if (!guard.ok && guard.reason === "VILLAGE_READ_ONLY") {
+        if (!guard.ok) {
+          if (guard.reason !== "VILLAGE_READ_ONLY") return failed;
+
           return {
             success: false,
             formError: VILLAGE_READ_ONLY_MESSAGE,

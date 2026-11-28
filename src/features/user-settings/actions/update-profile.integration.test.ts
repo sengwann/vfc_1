@@ -7,6 +7,7 @@ import type { Prisma } from "@prisma/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loginAction } from "@/features/auth/actions/login.action";
+import { changeVillageStatus } from "@/features/village-management/lib/change-village-status";
 import { AUTH_COOKIE_NAME } from "@/lib/auth/auth.constants";
 import { hashThrottleKey, IDENTIFIER_IP_POLICY } from "@/lib/auth/login-throttle";
 import { hashPassword } from "@/lib/auth/password";
@@ -198,6 +199,31 @@ describe.skipIf(!env.TEST_DATABASE_URL)("profile login identifiers (PostgreSQL)"
       .toEqual({ success: true });
     expect(await profile()).toMatchObject({ name: "Updated name", email: originalEmail, phone: originalPhone });
     expect(await audits()).toHaveLength(1);
+  });
+
+  it("rejects an in-flight profile edit when village suspension commits first", async () => {
+    await makeAdmins([otherId]);
+    const before = await profile();
+
+    database.transaction.mockImplementationOnce(<T>(run: (tx: Tx) => Promise<T>, options: TxOptions) =>
+      db.prisma.$transaction(async (tx) => {
+        // Profile authentication has passed. Commit suspension in a separate
+        // transaction before the profile transaction takes its village lock.
+        await requestCookies.run(new Map(), async () => {
+          expect(await createSession(otherId, 0)).toBe(true);
+          expect(await changeVillageStatus({
+            villageId, action: "suspend", actorUserId: otherId, reason: null,
+          })).toBe("ok");
+        });
+        return run(tx);
+      }, options),
+    );
+
+    const result = await save(form());
+    expect(await db.prisma.village.findUniqueOrThrow({ where: { id: villageId } }))
+      .toMatchObject({ status: "SUSPENDED" });
+    expect(result).toEqual({ success: false, formError: "Unable to update profile. Please try again." });
+    await expectNoProfileChange(before);
   });
 
   it.each(["village", "platform"] as const)("rejects email and phone collisions in the %s scope atomically", async (scope) => {
