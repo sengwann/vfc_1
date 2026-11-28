@@ -12,6 +12,7 @@ export type ProfileField =
   | "email"
   | "phone"
   | "identifier"
+  | "currentPassword"
   | "dateOfBirth";
 
 export interface NormalizedProfileInput {

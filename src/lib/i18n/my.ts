@@ -298,6 +298,7 @@ export const my: Record<TranslationKey, string> = {
   "profile.signInGroup": "ဝင်ရောက်မည့် နည်းလမ်း",
   "profile.signInIntro":
     "အီးမေးလ်၊ ဖုန်းနံပါတ် သို့မဟုတ် နှစ်မျိုးလုံး ထည့်ပါ။ အနည်းဆုံး တစ်မျိုး လိုအပ်ပါသည်။",
+  "profile.currentPasswordHint": "ဝင်ရောက်ရန် အသုံးပြုသော အီးမေးလ် သို့မဟုတ် ဖုန်းနံပါတ် ပြောင်းလဲသည့်အခါမှသာ လိုအပ်ပါသည်။",
   "profile.saved": "ပရိုဖိုင် သိမ်းပြီးပါပြီ။",
   "password.showPasswords": "စကားဝှက်များ ပြရန်",
   "password.signedOut":

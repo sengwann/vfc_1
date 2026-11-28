@@ -34,6 +34,7 @@ export type LoginThrottleScope =
   | "IDENTIFIER_IP"
   | "IP"
   | "SIGNUP_IP"
+  | "PROFILE_STEPUP_ACCOUNT"
   // Password recovery (see features/password-recovery/lib/recovery-throttle.ts).
   // They live in the same table with scopes of their own, so a login lockout
   // never blocks recovery and a recovery lockout never blocks sign-in.

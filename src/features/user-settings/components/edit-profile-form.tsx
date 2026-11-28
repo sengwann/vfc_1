@@ -28,6 +28,7 @@ export function EditProfileForm({
   const router = useRouter();
   const { t } = useTranslation();
   const formRef = useRef<HTMLFormElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<
@@ -43,6 +44,7 @@ export function EditProfileForm({
     setSaved(false);
     setFieldErrors({});
     const formData = new FormData(event.currentTarget);
+    if (passwordRef.current) passwordRef.current.value = "";
     startTransition(async () => {
       const result: UpdateProfileActionResult =
         await updateProfileAction(formData);
@@ -70,6 +72,7 @@ export function EditProfileForm({
   return (
     <form
       className="space-y-6"
+      method="post"
       noValidate
       onChange={() => {
         if (saved) setSaved(false);
@@ -128,6 +131,21 @@ export function EditProfileForm({
         {identifierError ? (
           <InlineError id="identifier-error">{identifierError}</InlineError>
         ) : null}
+
+        <Field
+          error={fieldErrors.currentPassword}
+          hint={t("profile.currentPasswordHint")}
+          id="profile-current-password"
+          label={t("password.current")}
+        >
+          <Input
+            autoComplete="current-password"
+            maxLength={200}
+            name="currentPassword"
+            ref={passwordRef}
+            type="password"
+          />
+        </Field>
       </fieldset>
 
       <Field

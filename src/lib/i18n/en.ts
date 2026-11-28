@@ -281,6 +281,7 @@ export const en = {
   "profile.signInGroup": "How you sign in",
   "profile.signInIntro":
     "Add an email, a phone number, or both. You need at least one to sign in.",
+  "profile.currentPasswordHint": "Required only when you change your sign-in email or phone.",
   "profile.saved": "Profile saved.",
   "password.showPasswords": "Show passwords",
   "password.signedOut":
